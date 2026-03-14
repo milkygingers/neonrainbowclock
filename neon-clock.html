@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Rainbow Clock</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* The hue-rotate animation cycles through all rainbow colors */
+    @keyframes hue-spin {
+      from { filter: hue-rotate(0deg); }
+      to   { filter: hue-rotate(360deg); }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.15; }
+    }
+
+    /* Wrapper spins hue — everything inside inherits the shift */
+    .clock-wrapper {
+      animation: hue-spin 12s linear infinite;
+    }
+
+    .clock-container {
+      font-family: 'Orbitron', monospace;
+      text-align: center;
+      padding: 30px 48px 26px;
+      border-radius: 22px;
+
+      /* Base color is magenta — hue-rotate shifts it through the rainbow */
+      border: 3px solid #ff00ff;
+      box-shadow:
+        0 0  8px  2px #ff00ff,
+        0 0 18px  4px #ff00ff,
+        0 0 38px  8px rgba(255,0,255,0.55),
+        0 0 60px 12px rgba(255,0,255,0.25),
+        inset 0 0 24px rgba(255,0,255,0.07);
+    }
+
+    /* ── Day of week ── */
+    .day {
+      font-size: 1.15rem;
+      font-weight: 400;
+      letter-spacing: 4px;
+      color: #ff00ff;
+      text-shadow:
+        0 0 4px #ff00ff,
+        0 0 8px #ff00ff;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    /* ── Main time row ── */
+    .time-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .time {
+      font-size: 5rem;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 6px;
+      color: #ff00ff;
+      text-shadow:
+        0 0  4px #fff,
+        0 0  8px #ff00ff,
+        0 0 14px #ff00ff;
+    }
+
+    .colon {
+      display: inline-block;
+      animation: blink 1s step-end infinite;
+    }
+
+    /* ── AM/PM + seconds column ── */
+    .time-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding-bottom: 4px;
+    }
+
+    .ampm,
+    .seconds {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #ff00ff;
+      text-shadow:
+        0 0 4px #ff00ff,
+        0 0 8px #ff00ff;
+    }
+
+    /* ── Date ── */
+    .date {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: #ff00ff;
+      text-shadow:
+        0 0 4px #ff00ff,
+        0 0 8px #ff00ff;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="clock-wrapper">
+    <div class="clock-container">
+      <div class="day"    id="day">Thursday</div>
+      <div class="time-row">
+        <div class="time">
+          <span id="hours">07</span><span class="colon">:</span><span id="minutes">38</span>
+        </div>
+        <div class="time-meta">
+          <span class="ampm"    id="ampm">PM</span>
+          <span class="seconds" id="seconds">15</span>
+        </div>
+      </div>
+      <div class="date" id="date">8 JANUARY 2020</div>
+    </div>
+  </div>
+
+  <script>
+    const DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const MONTHS = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE',
+                    'JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const now  = new Date();
+      let   h    = now.getHours();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+
+      document.getElementById('day').textContent     = DAYS[now.getDay()];
+      document.getElementById('hours').textContent   = pad(h);
+      document.getElementById('minutes').textContent = pad(now.getMinutes());
+      document.getElementById('seconds').textContent = pad(now.getSeconds());
+      document.getElementById('ampm').textContent    = ampm;
+      document.getElementById('date').textContent    =
+        `${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
